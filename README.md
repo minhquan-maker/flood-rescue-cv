@@ -24,7 +24,7 @@ python download_weights.py
 ./venv/bin/python app/app.py
 ```
 
-Opens at **http://localhost:7860** — supports image and video upload.
+Opens at **[http://localhost:7860](http://localhost:7860)** — supports image and video upload.
 
 ---
 
@@ -124,4 +124,4 @@ vercel --prod
 
 ## Credits
 
-Based on [Urban Disaster Monitor](https://github.com/carolinasoares/urban-disaster-monitor) by Carolina Soares et al. Dataset retargeted and model retrained for AquaGuard flood rescue operations.
+Based on [Urban Disaster Monitor](https://github.com/carolinasoares/urban-disaster-monitor) by [Carolina Soares et al.](https://github.com/carolinasoares) — dataset retargeted and model retrained for AquaGuard flood rescue operations.
