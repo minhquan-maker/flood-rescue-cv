@@ -1,101 +1,127 @@
 # AquaGuard Drone CV
 
-**Flood Rescue Detection System** — Computer vision for disaster response.
+**Real-time object detection for flood rescue missions.**
 
-Detects citizens, rescuers, and vehicles in aerial drone footage using YOLOv11, built with Gradio.
+YOLOv11-powered computer vision that identifies citizens, rescuers, and vehicles in aerial drone footage — giving rescue teams the situational awareness they need when seconds matter.
+
+```
+Drone footage  →  [AquaGuard CV]  →  Detection overlay + count summary
+                                    citizen / rescuer / vehicle
+```
+
+---
 
 ## Quick Start
 
 ```bash
-# Run the app (venv is at project root, already has all dependencies installed)
+git clone https://github.com/minhquan-maker/flood-rescue-cv.git
+cd flood-rescue-cv
+
+# Download model weights (required once)
+python download_weights.py
+
+# Launch
 ./venv/bin/python app/app.py
 ```
 
-Opens at `http://localhost:7860`.
+Opens at **http://localhost:7860** — supports image and video upload.
 
-## Features
+---
 
-- **Image detection** — upload a photo, get bounding box detections
-- **Video detection** — upload a video, get processed output with overlaid detections
-- **Detection summary** — count of citizens, rescuers, and vehicles detected
-- **Confidence threshold** — adjust detection sensitivity
-- **Model selection** — choose between YOLOv11n/s/m/l variants
+## What It Does
 
-## Detection Classes
+**Input:** aerial drone photo or video (any format Gradio supports — JPG, PNG, MP4, MOV, AVI)
 
-| Class | Description |
-|-------|-------------|
-| `citizen` | People needing rescue (in water, on rooftops) |
-| `rescuer` | Rescue team members (life vest, uniform) |
-| `vehicle` | Boats, trucks, rescue vehicles |
+**Output:** annotated media with bounding boxes + a detection summary panel
 
-## Training
+| Detection | When it matters |
+|-----------|-----------------|
+| `citizen` | Locate people stranded in floodwater, on rooftops, or rooftops |
+| `rescuer` | Track rescue team members for coordination *(requires dedicated dataset)* |
+| `vehicle` | Identify boats, trucks, and rescue vehicles in the operational area |
+
+**Model variants:** YOLOv11n / s / m / l — trade off speed vs. accuracy. Default is **YOLOv11s** for the best balance.
+
+---
+
+## Architecture
+
+```
+app/
+├── app.py          Gradio 5.35 UI + detection pipeline
+└── custom.css      Theme (Plus Jakarta Sans, Syne, dark/light/system)
+training/
+├── pipeline.py     Download VisDrone + FloodNet → convert → merge → train
+├── train.py        Manual training entry
+└── colab_train.ipynb  Colab GPU path (recommended for full training)
+```
+
+**Detection pipeline:**
+1. Load YOLOv11 weights (falls back to base model if fine-tuned weights not found)
+2. Run inference with configurable confidence threshold
+3. Remap source classes → AquaGuard classes (e.g. VisDrone `pedestrian` → `citizen`)
+4. Render labeled bounding boxes with class color coding
+5. Return annotated media + HTML summary panel
+
+---
+
+## Training Your Own Model
 
 ```bash
-# Full pipeline (download VisDrone + FloodNet → convert → merge → train)
-./venv/bin/python training/pipeline.py --epochs 100 --imgsz 1280
+# Full pipeline — VisDrone + FloodNet → YOLO format → merge → train
+./venv/bin/python training/pipeline.py --epochs 100 --imgsz 1280 --model yolov11s
 
-# Manual training (dataset must already exist)
+# Train only (requires dataset/ to exist)
 ./venv/bin/python training/train.py --model yolov11m --epochs 100
 ```
 
-## Project Structure
+Training outputs (`best.pt`, confusion matrix, mAP plots) land in `experiments/<variant>/`. The app auto-detects and uses fine-tuned weights if present.
 
-```
-.
-├── app/                  ← Gradio web app
-│   ├── app.py
-│   ├── custom.css
-│   └── weights/          ← model weights (yolov11{n,s,m,l}.pt)
-├── training/             ← training entry points
-│   ├── pipeline.py       ← full download → convert → merge → train
-│   ├── train.py          ← manual training
-│   └── colab_train.ipynb ← Colab GPU path
-├── dataset/              ← YOLO training data
-├── experiments/          ← training outputs (best.pt + plots + csv)
-├── notebooks/            ← tutorial/analysis notebooks
-├── examples/             ← 40 sample images
-├── venv/                 ← shared Python environment
-└── reference/            ← upstream source (read-only)
-```
+**Recommended:** Run the full pipeline on [Google Colab](training/colab_train.ipynb) with a free T4 GPU (~40 min for 100 epochs on 1280px images).
 
-See `CLAUDE.md` for full architecture, dataset pipeline, and class-mapping details.
+---
 
 ## Deployment
 
-### Local
+| Platform | Best for | Notes |
+|----------|----------|-------|
+| **Hugging Face Spaces** | Free GPU, easy sharing | Native Gradio hosting — recommended |
+| **Vercel** | Quick demos, serverless | YOLOv11n/s only; inference timeout limits apply |
+| **Render** | Persistent server, GPU | Long-running inference; full model support |
+| **Local** | Development, private use | Full speed, no limits |
+
+### Hugging Face Spaces (recommended)
+
 ```bash
-./venv/bin/python app/app.py          # Gradio app at :7860
-python download_weights.py             # Download model weights if not present
+huggingface-cli repo create flood-rescue-cv --type space
+git clone https://huggingface.co/spaces/<username>/flood-rescue-cv
+# Copy app/, training/, download_weights.py, requirements.txt into the Space
+python download_weights.py
+git add . && git commit && git push
 ```
 
-### Vercel (Serverless)
-
-> **Note:** YOLO model inference is compute-intensive. Serverless functions have a 10–60s timeout — this is best suited for small models (YOLOv11n/s) and small inputs. For production use, consider [Hugging Face Spaces](https://huggingface.co/new-space) (native Gradio hosting, GPU available) or [Render](https://render.com) (persistent server, GPU support).
+### Vercel
 
 ```bash
-# 1. Install Vercel CLI
 npm i -g vercel
-
-# 2. Download weights (required — not in git)
 python download_weights.py
-
-# 3. Deploy
 vercel --prod
 ```
 
-Environment variables: `VERCEL=yes` is set automatically by the platform.
+---
 
-### Hugging Face Spaces (Recommended for Gradio)
-```bash
-# Clone to HF Space
-huggingface-cli repo create flood-rescue-cv --type space
-git clone https://huggingface.co/spaces/<your-username>/flood-rescue-cv
-# Copy app/, training/, download_weights.py, requirements.txt into the Space
-python download_weights.py
-git push
-```
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| UI | Gradio 5.35 |
+| Model | YOLOv11 (Ultralytics) |
+| Training data | VisDrone + FloodNet |
+| Fonts | Plus Jakarta Sans, Syne |
+| Inference | PyTorch, OpenCV |
+
+---
 
 ## Credits
 
-Based on [Urban Disaster Monitor](https://github.com/carolinasoares/urban-disaster-monitor) by Carolina Soares et al. Retrained and restyled for AquaGuard flood rescue missions.
+Based on [Urban Disaster Monitor](https://github.com/carolinasoares/urban-disaster-monitor) by Carolina Soares et al. Dataset retargeted and model retrained for AquaGuard flood rescue operations.
