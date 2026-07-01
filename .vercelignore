@@ -1,0 +1,10 @@
+# Don't upload these to Vercel
+.git/
+reference/
+notebooks/
+examples/
+docs/
+EXPLAIN.md
+CLAUDE.md
+*.md
+!requirements.txt

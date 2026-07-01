@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Environments
+venv/
+.venv/
+.env
+
+# Model weights (download via: python download_weights.py)
+app/weights/*.pt
+
+# Training outputs
+experiments/
+runs/
+wandb/
+
+# Dataset (regenerate via training/pipeline.py)
+dataset/
+!dataset/data.yaml
+
+# Reference source (read-only, keep local only)
+reference/
+
+# Notebooks (keep structure, exclude outputs)
+notebooks/
+
+# Examples
+examples/
+
+# Docs
+docs/
+EXPLAIN.md
+
+# Claude Code metadata
+.superpowers/
+.claude/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Logs / temp
+*.log
+*.tmp
