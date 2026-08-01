@@ -8,6 +8,11 @@ import tempfile
 import numpy as np
 from PIL import Image
 
+# Load custom CSS at module load time (Gradio 5.x: pass via Blocks(css=...))
+_css_path = os.path.join(os.path.dirname(__file__), "custom.css")
+with open(_css_path, "r", encoding="utf-8") as f:
+    CUSTOM_CSS = f.read()
+
 # ──────────────────────────────────────────────
 # Class remapping  (source → AquaGuard labels)
 # ──────────────────────────────────────────────
@@ -130,6 +135,23 @@ theme = Default(
     shadow_drop="0 1px 3px rgba(26,42,58,0.07)",
     shadow_drop_lg="0 12px 40px rgba(26,42,58,0.15)",
     shadow_spread="3px",
+    # Dark mode body colors (Gradio 5.x: suffix _dark)
+    body_background_fill_dark="#0d1117",
+    background_fill_primary_dark="#161b22",
+    background_fill_secondary_dark="#21262d",
+    body_text_color_dark="#e6edf3",
+    body_text_color_subdued_dark="#b1bac4",
+    border_color_primary_dark="#30363d",
+    link_text_color_dark="#58a6ff",
+    block_label_text_color_dark="#b1bac4",
+    block_title_text_color_dark="#b1bac4",
+    block_info_text_color_dark="#b1bac4",
+    accordion_text_color_dark="#b1bac4",
+    table_text_color_dark="#b1bac4",
+    input_background_fill_dark="#0d1117",
+    input_border_color_dark="#30363d",
+    input_placeholder_color_dark="#6e7681",
+    panel_background_fill_dark="#161b22",
 )
 
 # ──────────────────────────────────────────────
@@ -637,7 +659,7 @@ def video_detection(video_path, conf_threshold, model_variant, frame_skip=3):
 # ──────────────────────────────────────────────
 # Gradio UI
 # ──────────────────────────────────────────────
-with gr.Blocks(title="AquaGuard Drone CV", theme=theme) as app:
+with gr.Blocks(title="AquaGuard Drone CV") as app:
     gr.HTML(HEADER_HTML)
 
     with gr.Tab("Image"):
@@ -707,5 +729,6 @@ with gr.Blocks(title="AquaGuard Drone CV", theme=theme) as app:
     gr.HTML(FOOTER_HTML)
 
 app.launch(
-    css_paths=os.path.join(os.path.dirname(__file__), "custom.css"),
+    theme=theme,
+    css=CUSTOM_CSS,
 )
