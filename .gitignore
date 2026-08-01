@@ -10,7 +10,7 @@ venv/
 .venv/
 .env
 
-# Model weights (download via: python download_weights.py)
+# Model weights (auto-downloaded by app/get_model_path or by training/pipeline.py)
 app/weights/*.pt
 
 # Training outputs
@@ -23,7 +23,7 @@ dataset/
 !dataset/data.yaml
 
 # Reference source (read-only, keep local only)
-reference/
+docs/evidence/reference/
 
 # Notebooks (keep structure, exclude outputs)
 notebooks/
@@ -31,9 +31,8 @@ notebooks/
 # Examples
 examples/
 
-# Docs
-docs/
-EXPLAIN.md
+# HF Spaces clone (synced separately via cp + push)
+aquaguard-drone-cv/
 
 # Claude Code metadata
 .superpowers/
