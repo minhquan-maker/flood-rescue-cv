@@ -5,7 +5,6 @@ Usage (from project root): ./venv/bin/python training/train.py --epochs 100 --mo
 
 import argparse
 from ultralytics import YOLO
-from pathlib import Path
 
 
 def main():

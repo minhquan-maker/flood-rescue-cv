@@ -9,9 +9,7 @@ Usage:
 """
 
 import argparse
-import os
 import subprocess
-import sys
 import zipfile
 import shutil
 from pathlib import Path
@@ -73,7 +71,7 @@ def download_floodnet(dest):
         print("  ✓ FloodNet already downloaded")
         return True
 
-    print(f"  ↓ Downloading FloodNet via Kaggle CLI...")
+    print("  ↓ Downloading FloodNet via Kaggle CLI...")
     try:
         subprocess.run(["kaggle", "--version"], capture_output=True, check=True)
     except FileNotFoundError:
@@ -106,7 +104,6 @@ def extract_visdrone(downloaded_dir):
     # VisDrone extracts into VisDrone2019-DET-train/ etc.
     # Normalize: create visdrone/train/ and visdrone/val/ structure
     train_src = extracted_dir / "VisDrone2019-DET-train"
-    val_src = extracted_dir / "VisDrone2019-DET-val"
 
     # Already organized if these exist
     if (train_src / "annotations").exists():
@@ -341,7 +338,7 @@ def convert_floodnet_label(lbl_file, output_dir, image_file, index):
                     floodnet_classes[i] = name.lower()
     else:
         if index == 0:
-            print(f"    ⚠ FloodNet data.yaml not found — using fallback class mapping (cls_id 0→citizen, 1→vehicle)")
+            print("    ⚠ FloodNet data.yaml not found — using fallback class mapping (cls_id 0→citizen, 1→vehicle)")
 
     with open(lbl_file) as f:
         for line in f:
@@ -558,14 +555,14 @@ def main():
         floodnet_converted = DATASET_DIR / "floodnet_converted"
 
         print("  VisDrone:")
-        visdrone_count = convert_visdrone(visdrone_extracted, visdrone_converted)
+        convert_visdrone(visdrone_extracted, visdrone_converted)
 
         print("  FloodNet:")
         floodnet_raw = raw_dir
         for p in raw_dir.rglob("data.yaml"):
             floodnet_raw = p.parent
             break
-        floodnet_count = convert_floodnet(floodnet_raw, floodnet_converted)
+        convert_floodnet(floodnet_raw, floodnet_converted)
 
         if args.convert_only:
             print("\nDone (convert only). Check dataset/visdrone_converted/ and dataset/floodnet_converted/")
