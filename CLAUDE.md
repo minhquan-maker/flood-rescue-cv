@@ -4,119 +4,139 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Flood rescue drone computer vision system. YOLOv11-based detection of citizens and vehicles in aerial drone footage. The active project is the entire `03_drone-cv/` repo (2-class). The original upstream source is preserved read-only at `reference/urban-disaster-monitor/` (Urban Disaster Monitor by Carolina Soares, 6-class).
+Flood rescue drone computer vision system. YOLOv11-based detection of citizens and vehicles in aerial drone footage. The active project is the entire repo (2-class). The original upstream source is preserved read-only at `docs/evidence/reference/urban-disaster-monitor/` (Urban Disaster Monitor by Carolina Soares, 6-class).
 
 - Active model: **2-class** (`citizen`, `vehicle`). The `rescuer` class is declared in code (`AG_CLASSES`) and `CLASS_REMAP`, but is **not trained** until a dedicated dataset is found.
 - Weights in `app/weights/` ship as base (pre-trained) YOLOv11 fallbacks. Fine-tuned weights go to `experiments/<variant>/best.pt` after `training/pipeline.py` runs and are auto-copied to `app/weights/<variant>.pt`.
+- Full documentation lives in `docs/` (8 numbered files covering overview, pipeline, model, training, dataset, evaluation, deployment, troubleshooting).
 
 ## Running the App
 
 Python venv lives at the project root: `./venv/`.
 
 ```bash
-# AquaGuard app (active)
+# AquaGuard app (active) — opens http://localhost:7860
 ./venv/bin/python app/app.py
-
-# Original Urban Disaster Monitor (reference only, requires HF download)
-./venv/bin/python reference/urban-disaster-monitor/app/app.py
 ```
 
-Both open at `http://localhost:7860`. **Do not run both at once** — they share the venv and the port.
-
 ```bash
-# Lint (install ruff into the venv if not present: ./venv/bin/pip install ruff)
+# Lint (ruff must be installed first: pip install ruff)
 ./venv/bin/ruff check .
 ```
 
-## Training
+## Architecture
 
-**Manual training** (assumes `dataset/` is already populated — run from project root):
-```bash
-./venv/bin/python training/train.py --model yolov11m --epochs 100
-```
+**Gradio web app** — `app/app.py` (~734 lines):
 
-**Full pipeline** (download VisDrone + FloodNet → convert → merge 80/10/10 → train → copy best weights into `app/weights/`):
+- `get_model_path()` — looks up weights in `app/weights/<variant>.pt`, then `experiments/<variant>/best.pt`. If neither exists, auto-downloads base weights from Ultralytics GitHub releases on startup.
+- `costum_bounding_box()` (misspelled in code — do NOT fix without checking) — draws labeled boxes via OpenCV with hardcoded BGR colors keyed by class index 0–5.
+- `CLASS_REMAP` — dict that maps source class names (`civilian`/`civilians`/`cat`/etc.) to AquaGuard names (`citizen`/`rescuer`/`vehicle`) at display time.
+- `build_summary_html()` — generates the detection summary panel as raw HTML for `gr.HTML()`. Uses Gradio CSS variables (`var(--color_accent)`, etc.) so it responds to light/dark/system mode.
+- Two Gradio tabs — Image and Video. Video tab runs frame-by-frame with `frame_skip=3`; skips detection on non-key frames but writes the last annotated frame. Output video is a temp `.mp4` written with `mp4v` codec.
+
+**Theme system** — `app/app.py` + `app/custom.css` (~1480 lines):
+
+- Theme built with `Default()` + custom `colors.Color` for electric cyan `#0096c7` + `GoogleFont` for Plus Jakarta Sans and IBM Plex Mono.
+- Dark/system mode: CSS variable overrides set via `theme.set(body_background_fill_dark=...)` AND comprehensive `.gradio-container.dark` CSS block in `custom.css` for `.ag-*` custom elements.
+- **Gradio version compatibility:** local venv = Gradio 5.35.0; HF Spaces runs 6.19.0. CSS loaded at module load (`CUSTOM_CSS = open("custom.css").read()`) and passed to `app.launch(theme=theme, css=CUSTOM_CSS)`. Never use `css_paths=` (removed in 5.x) or put `theme=` in `gr.Blocks()` (deprecated in 6.x).
+
+**Training pipeline** — `training/pipeline.py` (~600 lines):
+
+Downloads VisDrone + FloodNet → converts to YOLO format → merges 80/10/10 split → trains → copies `best.pt` to `app/weights/<variant>.pt`. Run:
+
 ```bash
 ./venv/bin/python training/pipeline.py --epochs 100 --imgsz 1280
 ```
 
-Stage flags: `--download-only`, `--convert-only`, `--train-only`. Live training outputs go to `runs/detect/<name>/` (created at runtime by Ultralytics). After training, `training/pipeline.py` copies `best.pt` into `app/weights/<variant>.pt` and the full Ultralytics run (plots, csv, args, validation batches) lives in `experiments/<variant>/`.
+Stage flags: `--download-only`, `--convert-only`, `--train-only`. Colab path: `training/colab_train.ipynb`.
 
-CPU fallback: `batch=4` if no GPU detected. FloodNet requires the `kaggle` CLI (`pip install kaggle` + API token in `~/.kaggle/kaggle.json`); VisDrone downloads via `curl`.
+**Active Colab training** — `training/colab_train.ipynb` (primary production path):
 
-**Colab:** `training/colab_train.ipynb` runs the pipeline on a free T4 GPU.
-
-## Architecture
-
-**Detection pipeline** — `app/app.py` (~570 lines):
-
-1. `get_model_path()` — looks up weights in `app/weights/<variant>.pt` first, then falls back to `experiments/<variant>/best.pt`. Raises `FileNotFoundError` if neither exists.
-2. `costum_bounding_box()` (misspelled in code — do NOT fix without checking) — draws labeled boxes via OpenCV with hardcoded BGR colors keyed by class index 0–5. The color table supports 6 classes even though only 2 are trained.
-3. `CLASS_REMAP` — dict that maps source class names (`civilian`/`civilians`/`cat`/`cow`/etc.) to AquaGuard names (`citizen`/`rescuer`/`vehicle`) at display time.
-4. `build_summary_html()` — generates the detection summary panel as raw HTML for the Gradio `gr.HTML` output. Uses Gradio CSS variables (`var(--color_accent)`, `var(--border_color_primary)` etc.) so it responds correctly to light/dark/system mode.
-5. Two Gradio tabs — Image and Video (no emoji labels; all icons are inline SVG via Gradio `gr.HTML`). Video tab runs frame-by-frame with `frame_skip=3`; skips detection on non-key frames but still writes the last annotated frame. Output video is a temp `.mp4` written with `mp4v` codec.
-
-**Theme system** — `app/app.py` + `app/custom.css`:
-
-- The Gradio theme is built with `Default()` + a custom `colors.Color` for the primary hue (electric cyan `#0096c7`) + `GoogleFont` for Plus Jakarta Sans and Syne. Dark mode is handled natively by Gradio 5.35.0's `.dark` class on `.gradio-container`.
-- `app/custom.css` (~670 lines) styles only the custom `.ag-*` HTML fragments (header, footer, results cards, about page, upload zone, spinner). **Only use `.ag-*` prefixed selectors** — generic selectors like `.row`, `.col`, `[class*="row"]` will break Gradio's internal flex layout.
-- The Gradio theme parameter has moved to `launch()` in Gradio 5.35.0 (passing it to `gr.Blocks()` emits a deprecation warning; the code still works but prefer moving it to `launch()`).
-
-**Dataset pipeline** — `training/pipeline.py` (~600 lines) downloads VisDrone (aerial drone, GitHub release) and FloodNet (Kaggle `kushalbhattarai/floodnet`), converts both to YOLO format with class remapping, merges into `dataset/{train,valid,test}/`, regenerates `dataset/data.yaml`, then trains.
+GPU training on Google Colab (T4 GPU). Uses the Ultralytics CLI via `!yolo detect=train ...` (the newer Ultralytics package uses `yolo` as the CLI entry point, not `ultralytics`). Current run:
+- Dataset: **VisDrone2019 only** (`VisDrone2019-DET-train.zip` + `VisDrone2019-DET-val.zip`)
+- Model: YOLOv11n (nano), 100 epochs, 640×640 input
+- Validation: 548 images, 38,759 instances
+- Downloaded weights saved as `yolo26n.pt` in Colab filesystem (same as `yolov11n.pt` — new Ultralytics CLI naming)
+- Best checkpoint: `runs/detect/train/weights/best.pt`
+- After training: download `best.pt` → copy to `app/weights/yolov11n.pt`
 
 **Class mappings** (see `training/pipeline.py`):
-- VisDrone: pedestrian/people/bicycle → citizen (0); car/van/bus/truck/tricycle/awning-tricycle → vehicle (1); `others` class skipped; ignored regions (`score == 0`) skipped.
-- FloodNet: name-based mapping (`person`/`pedestrian`/`drowning` → citizen; `car`/`boat`/`vehicle` → vehicle) with positional fallback (cls_id 0 → citizen, 1 → vehicle) when `data.yaml` is absent.
+- VisDrone: pedestrian/people/bicycle → citizen (0); car/van/bus/truck/tricycle → vehicle (1); ignored regions (`score == 0`) skipped.
+- FloodNet: `person`/`pedestrian`/`drowning` → citizen; `car`/`boat`/vehicle → vehicle.
+
+## Deployment
+
+### Hugging Face Spaces (active — primary demo)
+
+Live at: **https://minhquan2512.huggingface.co/spaces/aquaguard-drone-cv**
+
+The Space repo lives in `aquaguard-drone-cv/` (cloned from HF). Deploy:
+
+```bash
+# After editing app/ locally, sync to HF Spaces copy
+cp app/app.py aquaguard-drone-cv/
+cp app/custom.css aquaguard-drone-cv/
+cp app/requirements.txt aquaguard-drone-cv/
+cd aquaguard-drone-cv && git add . && git commit && git push
+```
+
+**Binary weights cannot be committed to HF Spaces** — they are auto-downloaded by `get_model_path()` on cold start from Ultralytics releases. The `.gitignore` excludes `*.pt` files.
+
+**Gradio 6.19.0 on HF Spaces** vs **Gradio 5.35.0 local**: the `theme` parameter must go in `launch()`, not `Blocks()`. Keep both copies in sync.
 
 ## Detection Classes
 
-| Old (source) | New (AquaGuard) | Description |
-|-------------|-----------------|-------------|
-| civilians / civilian | citizen | People needing rescue |
-| rescuers / rescuer | rescuer | Rescue team members — **deferred, not in current training data** |
-| cat, cow, dog, horse | vehicle | Boats, trucks, vehicles |
+| Source name | AquaGuard name | Status |
+|------------|----------------|--------|
+| civilians / civilian | citizen | trained |
+| rescuers / rescuer | rescuer | **not trained** — deferred |
+| cat, cow, dog, horse | vehicle | trained |
 
-`data.yaml` trains 2 classes (`nc: 2`); `AG_CLASSES` in `app.py` lists 3 to keep `rescuer` displayed if a 3-class model is loaded later.
+`data.yaml` trains 2 classes (`nc: 2`); `AG_CLASSES` in `app.py` lists 3 to support a future 3-class model.
 
 ## Model Weights
 
-Base weights shipped in `app/weights/`: `yolov11n.pt` (5.2MB), `yolov11s.pt` (18MB), `yolov11m.pt` (39MB), `yolov11l.pt` (49MB). Fine-tuned results from earlier runs: `experiments/yolov11{variant}/` (each contains `best.pt`, `args.yaml`, `results.csv`, plots, confusion matrices). Reported mAP@0.5 from those runs: nano 85.3%, small 86.9%, medium 86.2%, large 86.1%.
+Base weights in `app/weights/`: `yolov11n.pt` (5.2MB), `yolov11s.pt` (18MB), `yolov11m.pt` (39MB), `yolov11l.pt` (49MB). Fine-tuned results from merged VisDrone+FloodNet (50 epochs, 640px): `experiments/yolov11{variant}/` (best mAP@0.5: nano 85.3%, small 86.9%, medium 86.2%, large 86.1%). VisDrone-only results via Colab are in `training/colab_train.ipynb`.
 
 ## Directory Layout
 
 ```
-.
-├── app/                  ← Gradio web app
-│   ├── app.py            ← ~570 lines; theme built via Default() + GoogleFont
-│   ├── custom.css        ← ~670 lines; only .ag-* selectors for custom HTML fragments
-│   ├── requirements.txt  ← pinned dependencies (gradio 5.35.0, ultralytics, torch, opencv...)
-│   └── weights/          ← runtime model weights (yolov11{n,s,m,l}.pt)
-├── training/             ← training entry points
-│   ├── pipeline.py       ← full download → convert → merge → train
-│   ├── train.py          ← manual training (run from project root)
-│   └── colab_train.ipynb ← Colab GPU path
-├── dataset/              ← YOLO training data
-│   ├── data.yaml
-│   ├── raw/              ← re-created by pipeline.py (large, not persisted)
-│   ├── visdrone_converted/
-│   ├── floodnet_converted/
-│   └── {train,valid,test}/{images,labels}/
-├── experiments/          ← training outputs (best.pt + plots + csv)
-│   └── yolov11{n,s,m,l}/
-├── runs/                 ← Ultralytics live-training output (auto-created by Ultralytics)
-├── notebooks/            ← tutorial/analysis notebooks
-├── examples/             ← 40 sample images (inherited from upstream)
-├── venv/                 ← shared Python environment (gradio, ultralytics, opencv, torch)
-└── reference/            ← upstream source, read-only archive
-    └── urban-disaster-monitor/
+app/                    Gradio web app
+  app.py                UI + detection pipeline (~734 lines)
+  custom.css            Dark/system overrides (~1480 lines); only .ag-* selectors
+  requirements.txt      Pinned deps
+  weights/              Base YOLOv11 weights (not committed to HF)
+docs/                   Documentation (numbered 1–8)
+  1-explain.md          Project overview (non-technical)
+  2-pipeline.md         Training pipeline flow
+  3-model.md            YOLOv11 architecture & variants
+  4-training.md         Hyperparameters & experiments
+  5-dataset.md          Dataset sources & class mapping
+  6-evaluation.md       Results & metrics analysis
+  7-deployment.md       HF Spaces deployment guide
+  8-troubleshooting.md  Known issues & improvement roadmap
+  evidence/
+    reference/          Read-only upstream archive (urban-disaster-monitor)
+  readme-demo.jpg       Demo screenshot for README
+training/
+  pipeline.py           Full download → convert → merge → train
+  train.py              Manual training
+  colab_train.ipynb     Colab GPU training
+dataset/                YOLO training data (re-created by pipeline.py)
+  data.yaml
+  {train,valid,test}/
+experiments/            Training run outputs (best.pt, plots, results.csv)
+  yolov11{n,s,m,l}/
+notebooks/              Tutorial + analysis notebooks (English only)
+venv/                   Shared Python environment
 ```
 
 ## Notebooks
 
-- `training/colab_train.ipynb` — Colab training with GPU (primary production path)
+- `training/colab_train.ipynb` — Colab GPU path (**primary production training**). Uses `!yolo detect=train ...` via the Ultralytics CLI (package imported as `yolo`, not `ultralytics`). Trains YOLOv11n on VisDrone2019 at 640px for 100 epochs on a T4 GPU.
 - `notebooks/tutorial.ipynb` — end-to-end walkthrough
 - `notebooks/training-yolo-dataset.ipynb` — training walkthrough
 - `notebooks/metrics-and-comparison-yolo-models.ipynb` — variant comparison
 - `notebooks/coco-vs-yolo-comparison.ipynb` — custom vs COCO pre-trained
 - `notebooks/simulation-video-yolo.ipynb` — video detection simulation
-- `notebooks/generative-images-synthetic-gemini.ipynb` — synthetic image generation with Gemini
+- `notebooks/generative-images-synthetic-gemini.ipynb` — synthetic image generation

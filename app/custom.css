@@ -969,3 +969,515 @@ body {
     align-items: stretch;
   }
 }
+
+/* =============================================
+   Dark / System Theme Overrides
+   (Gradio 5.x: .gradio-container.dark)
+   ============================================= */
+.gradio-container.dark {
+  --body_background_fill: #0d1117;
+  --background_fill_primary: #161b22;
+  --background_fill_secondary: #21262d;
+  --background_fill_tertiary: #2d333b;
+  --body_text_color: #e6edf3;
+  --body_text_color_subdued: #b1bac4;
+  --border_color_primary: #30363d;
+  --color_accent: #0096c7;
+  --color_accent_soft: rgba(0, 150, 199, 0.15);
+  --link_text_color: #58a6ff;
+  /* Gradio component vars */
+  --input_background_fill: #0d1117;
+  --input_border_color: #30363d;
+  --input_placeholder_color: #6e7681;
+  --block_background_fill: #161b22;
+  --block_border_color: #30363d;
+  --block_label_background_fill: #21262d;
+  --block_label_text_color: #b1bac4;
+  --slider_color: #0096c7;
+  --checkbox_border_color: #30363d;
+  --checkbox_background_color: #21262d;
+}
+
+/* ── Header ── */
+.gradio-container.dark .ag-header {
+  background: #161b22;
+  border-color: #30363d;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-app-name {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-app-sub {
+  color: #8b949e;
+}
+
+/* ── Footer ── */
+.gradio-container.dark .ag-footer {
+  background: #161b22;
+  border-color: #30363d;
+  color: #8b949e;
+}
+
+/* ── Empty state ── */
+.gradio-container.dark .ag-empty-icon-wrap {
+  background: #21262d;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-empty-icon {
+  opacity: 0.5;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-empty-text {
+  opacity: 1;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-empty-sub {
+  opacity: 0.75;
+  color: #b1bac4;
+}
+
+/* ── Processing spinner ── */
+.gradio-container.dark .ag-spinner {
+  border-color: #30363d;
+  border-top-color: #0096c7;
+}
+
+.gradio-container.dark .ag-processing-text {
+  color: #b1bac4;
+  opacity: 1;
+}
+
+/* ── Upload zone ── */
+.gradio-container.dark .ag-upload-zone {
+  border-color: #30363d;
+  background: transparent;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-upload-zone:hover,
+.gradio-container.dark .ag-upload-zone.drag-over {
+  border-color: #0096c7;
+  background: rgba(0, 150, 199, 0.08);
+}
+
+.gradio-container.dark .ag-upload-icon {
+  color: #8b949e;
+}
+
+.gradio-container.dark .ag-upload-title {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-upload-sub {
+  color: #8b949e;
+  opacity: 1;
+}
+
+/* ── Results panel ── */
+.gradio-container.dark .ag-results-panel {
+  background: #161b22;
+  border-color: #30363d;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-results-header {
+  border-color: #30363d;
+}
+
+.gradio-container.dark .ag-results-title {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-results-body {
+  color: #b1bac4;
+}
+
+.gradio-container.dark .ag-results-badge {
+  background: #21262d;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+}
+
+.gradio-container.dark .ag-legend {
+  border-color: #30363d;
+  color: #b1bac4;
+}
+
+/* ── Class cards ── */
+.gradio-container.dark .ag-class-card {
+  border-color: #30363d;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-class-name {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-class-count {
+  color: #b1bac4;
+}
+
+.gradio-container.dark .ag-count-badge {
+  background: #21262d;
+  border-color: #30363d;
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-class-badge-untrained {
+  color: #d4850a;
+  border-color: rgba(212, 133, 10, 0.3);
+  background: rgba(212, 133, 10, 0.07);
+}
+
+/* ── Output media ── */
+.gradio-container.dark .ag-output-media {
+  border-color: #30363d;
+}
+
+/* ── About page ── */
+.gradio-container.dark .ag-about-wrap {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-about-section h2 {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-about-section p {
+  color: #b1bac4;
+}
+
+.gradio-container.dark .ag-stat-card {
+  background: #161b22;
+  border-color: #30363d;
+}
+
+.gradio-container.dark .ag-stat-label {
+  color: #8b949e;
+}
+
+.gradio-container.dark .ag-about-card {
+  background: #161b22;
+  border-color: #30363d;
+}
+
+.gradio-container.dark .ag-class-name-row {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-class-detail {
+  color: #8b949e;
+}
+
+.gradio-container.dark .ag-model-table th {
+  color: #8b949e;
+  border-color: #30363d;
+}
+
+.gradio-container.dark .ag-model-table td {
+  color: #b1bac4;
+  border-color: #30363d;
+}
+
+.gradio-container.dark .ag-step-card {
+  background: #161b22;
+  border-color: #30363d;
+}
+
+.gradio-container.dark .ag-step-title {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-step-desc {
+  color: #8b949e;
+}
+
+.gradio-container.dark .ag-step-connector {
+  background: #30363d;
+}
+
+.gradio-container.dark .ag-limitation-title {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .ag-limitation-desc {
+  color: #8b949e;
+}
+
+.gradio-container.dark .ag-training-note {
+  color: #58a6ff;
+}
+
+.gradio-container.dark .ag-training-note code {
+  background: rgba(88, 166, 255, 0.1);
+  color: #58a6ff;
+}
+
+.gradio-container.dark .ag-disclaimer {
+  background: rgba(212, 133, 10, 0.08);
+  border-color: rgba(212, 133, 10, 0.2);
+  color: #b1bac4;
+}
+
+.gradio-container.dark .ag-disclaimer strong {
+  color: #d4850a;
+}
+
+.gradio-container.dark .ag-section-tag {
+  color: #0096c7;
+}
+
+/* ── Speed badges ── */
+.gradio-container.dark .ag-speed-fast  { color: #2d9c5a; }
+.gradio-container.dark .ag-speed-medium { color: #d4850a; }
+.gradio-container.dark .ag-speed-slow  { color: #e05252; }
+
+/* ── Recommended / default tags ── */
+.gradio-container.dark .ag-recommended-tag {
+  background: #0096c7;
+  color: #fff;
+}
+
+.gradio-container.dark .ag-default-tag {
+  border-color: #30363d;
+  color: #8b949e;
+  background: transparent;
+}
+
+/* ── Legend ── */
+.gradio-container.dark .ag-legend span {
+  color: #b1bac4;
+}
+
+/* ── Gradio native shadow-DOM components ── */
+.gradio-container.dark .prose {
+  color: #e6edf3;
+}
+
+.gradio-container.dark .prose a {
+  color: #58a6ff;
+}
+
+.gradio-container.dark .prose p {
+  color: #b1bac4;
+}
+
+.gradio-container.dark .prose strong {
+  color: #e6edf3;
+}
+
+/* Gradio block labels / section headers */
+.gradio-container.dark .gr-block-label {
+  background: #21262d !important;
+  color: #b1bac4 !important;
+  border-color: #30363d !important;
+}
+
+/* Gradio dropdown / select inputs */
+.gradio-container.dark .gr-select {
+  background: #0d1117 !important;
+  border-color: #30363d !important;
+  color: #e6edf3 !important;
+}
+
+/* Gradio slider */
+.gradio-container.dark .gr-slider {
+  color: #e6edf3;
+}
+
+/* Gradio image / video label */
+.gradio-container.dark .gr-image-label,
+.gradio-container.dark .gr-video-label {
+  color: #b1bac4 !important;
+}
+
+/* Gradio markdown blocks inside tabs */
+.gradio-container.dark .gr-markdown {
+  color: #b1bac4;
+}
+
+.gradio-container.dark .gr-markdown p {
+  color: #b1bac4;
+}
+
+.gradio-container.dark .gr-markdown strong {
+  color: #e6edf3;
+}
+
+/* Tab headers */
+.gradio-container.dark .gr-tab-item {
+  color: #8b949e;
+}
+
+.gradio-container.dark .gr-tab-item.selected {
+  color: #e6edf3;
+}
+
+/* ── Gradio info / helper text ── */
+.gradio-container.dark .gr-info {
+  color: #6e7681 !important;
+}
+
+/* ── Slider track ── */
+.gradio-container.dark input[type="range"] {
+  accent-color: #0096c7;
+}
+
+/* ── Scrollbar in dark mode ── */
+.gradio-container.dark ::-webkit-scrollbar {
+  background: #161b22;
+}
+
+.gradio-container.dark ::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 4px;
+}
+
+/* =============================================
+   Gradio 6 Internal Component Fixes
+   Gradio uses hardcoded neutral-* tokens in some
+   components that override CSS vars — fix those.
+   ============================================= */
+
+/* ── Accordion / expand-collapse header ── */
+.gradio-container.dark grAccordion,
+.gradio-container.dark .gr-accordion {
+  color: #b1bac4 !important;
+}
+
+.gradio-container.dark grAccordion .label,
+.gradio-container.dark .accordion-header,
+.gradio-container.dark .gr-accordion .label {
+  color: #b1bac4 !important;
+}
+
+/* ── Table text ── */
+.gradio-container.dark grDataframe,
+.gradio-container.dark .gr-dataframe,
+.gradio-container.dark grTable,
+.gradio-container.dark .gr-table {
+  color: #b1bac4 !important;
+}
+
+.gradio-container.dark grDataframe td,
+.gradio-container.dark .gr-dataframe td,
+.gradio-container.dark grTable td,
+.gradio-container.dark .gr-table td,
+.gradio-container.dark grDataframe th,
+.gradio-container.dark .gr-dataframe th {
+  color: #b1bac4 !important;
+  border-color: #30363d !important;
+  background: #161b22 !important;
+}
+
+.gradio-container.dark grDataframe th,
+.gradio-container.dark .gr-dataframe th {
+  color: #8b949e !important;
+  background: #21262d !important;
+}
+
+.gradio-container.dark grDataframe tr:nth-child(even) td,
+.gradio-container.dark .gr-dataframe tr:nth-child(even) td {
+  background: #1c2128 !important;
+}
+
+/* ── Code / preformatted text ── */
+.gradio-container.dark code {
+  color: #e6edf3 !important;
+  background: #21262d !important;
+}
+
+.gradio-container.dark pre,
+.gradio-container.dark .gr-code {
+  color: #b1bac4 !important;
+  background: #161b22 !important;
+  border-color: #30363d !important;
+}
+
+/* ── Slider labels ── */
+.gradio-container.dark .gr-slider-label,
+.gradio-container.dark grSlider label,
+.gradio-container.dark .slider-label {
+  color: #b1bac4 !important;
+}
+
+/* ── Checkbox / toggle labels ── */
+.gradio-container.dark .gr-checkbox,
+.gradio-container.dark grCheckbox,
+.gradio-container.dark .gr-check {
+  color: #e6edf3 !important;
+}
+
+.gradio-container.dark .gr-checkbox label,
+.gradio-container.dark grCheckbox label {
+  color: #b1bac4 !important;
+}
+
+/* ── Form / input labels ── */
+.gradio-container.dark .gr-form,
+.gradio-container.dark grForm {
+  color: #b1bac4 !important;
+}
+
+.gradio-container.dark .gr-input-label,
+.gradio-container.dark grTextbox label,
+.gradio-container.dark grNumber label,
+.gradio-container.dark .form-label {
+  color: #b1bac4 !important;
+}
+
+/* ── Highlight / selected state ── */
+.gradio-container.dark ::selection {
+  background: rgba(0, 150, 199, 0.35);
+  color: #e6edf3;
+}
+
+/* ── Dropdown option text ── */
+.gradio-container.dark .gr-option,
+.gradio-container.dark .gr-select-option,
+.gradio-container.dark grDropdown option {
+  color: #b1bac4 !important;
+}
+
+.gradio-container.dark .gr-option:hover,
+.gradio-container.dark .gr-select-option:hover {
+  background: #21262d !important;
+  color: #e6edf3 !important;
+}
+
+/* ── Highlighted search match ── */
+.gradio-container.dark mark,
+.gradio-container.dark .highlight {
+  background: rgba(0, 150, 199, 0.25) !important;
+  color: #e6edf3 !important;
+}
+
+/* ── Tooltips ── */
+.gradio-container.dark [title],
+.gradio-container.dark .gr-tooltip {
+  color: #e6edf3 !important;
+}
+
+/* ── Any remaining neutral-* inheritances in shadow DOM ── */
+.gradio-container.dark * {
+  border-color: inherit;
+}
+
+/* Force neutral-200 equivalents in Gradio internal blocks to light */
+.gradio-container.dark .gr-block-label span,
+.gradio-container.dark .gr-block-label .label-title,
+.gradio-container.dark .gr-block .label,
+.gradio-container.dark .block-label {
+  color: #b1bac4 !important;
+}
+
+/* ── Neutral-200 dark mode fix (Gradio 6 internal token) ── */
+.gradio-container.dark .neutral-200,
+.gradio-container.dark [class*="neutral-200"] {
+  color: #b1bac4 !important;
+}
