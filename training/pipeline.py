@@ -202,6 +202,11 @@ def convert_visdrone(src_dir, output_dir):
                     if score == 0:
                         continue
 
+                    # A box with no width or height is not a valid YOLO label
+                    if w <= 0 or h <= 0:
+                        skipped += 1
+                        continue
+
                     # Map class
                     if category not in VISDRONE_MAP:
                         skipped += 1
