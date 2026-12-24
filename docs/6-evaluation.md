@@ -49,7 +49,6 @@ The model is still improving at epoch 50 — training longer (100–300 epochs) 
 ### Vehicles from Above
 - Cars look very different from top-down vs. side-on
 - Training data may not have enough overhead vehicle examples
-- The white car in the demo screenshot was missed (partially occluded by people on roof)
 
 ### Partially Occlusion
 - Objects behind or under other objects get missed
